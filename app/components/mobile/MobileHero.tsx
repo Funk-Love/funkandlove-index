@@ -35,9 +35,9 @@ export default function MobileHero({ onJoinClick }: Props) {
     >
       <HeroBackdrop />
       <div className="mobile-hero-body relative z-10 flex-1 flex flex-col px-6 pt-8 pb-24">
-        {/* eyebrow:左上,给汉堡让出右侧 */}
-        <div data-reveal className="mobile-hero-eyebrow flex items-center gap-3 pr-14">
-          <span className="rule-accent rounded-full shrink-0" aria-hidden />
+        {/* eyebrow:左上,给右上角的菜单按钮(宽 76px,离右边 16px)让出位置;窄屏把短线缩短,这行字才放得进一行 */}
+        <div data-reveal className="mobile-hero-eyebrow flex items-center gap-3 pr-19">
+          <span className="rule-accent max-[389px]:w-8 rounded-full shrink-0" aria-hidden />
           <span className="font-mono text-xs tracking-[0.08em] uppercase text-paper/60">
             {SITE_CONFIG.organization} · Locking
           </span>

@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { oss } from "@/lib/cdn";
+import { SITE_CONFIG } from "@/lib/constants";
 import { useReveal } from "../../hooks/useReveal";
 import VideoPlayer from "../VideoPlayer";
 import SectionHeader from "../ui/SectionHeader";
 
-const PHOTO_URL = oss("/images/team-bg.jpg")!;
-const LQIP_URL = "/images/team-bg-lqip.webp";
+const PHOTO_URL = oss(SITE_CONFIG.images.teamPhoto)!;
+const LQIP_URL = SITE_CONFIG.images.teamPhotoLqip;
 
 /**
  * 我们的团队(舞台深棕):合照有明确展示位(D4,全站固定底图已作废)。

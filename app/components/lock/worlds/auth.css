@@ -1,0 +1,103 @@
+/* LockAuth 的世界：暖黑底，铜绿（老铜锁生出来的锈色） */
+.au {
+  --w-bg: oklch(0.158 0.006 62);
+  --w-fg: oklch(0.945 0.008 82);
+  --w-soft: oklch(0.79 0.009 80);
+  --w-faint: oklch(0.61 0.008 75);
+  --w-ghost: oklch(0.46 0.007 70);
+  --w-line: oklch(0.285 0.007 62);
+  --w-line-strong: oklch(0.36 0.008 62);
+  --w-accent: oklch(0.77 0.074 176);
+  --w-accent-ink: oklch(0.86 0.06 176);
+  --w-accent-deep: oklch(0.52 0.062 182);
+  --au-brass: oklch(0.78 0.1 78);
+  --au-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --au-ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  background:
+    radial-gradient(52% 46% at 33% 46%, oklch(0.27 0.022 68 / 0.75), transparent 70%),
+    radial-gradient(34% 30% at 30% 78%, oklch(0.42 0.05 176 / 0.12), transparent 70%),
+    radial-gradient(30% 40% at 88% 10%, oklch(0.3 0.02 70 / 0.25), transparent 70%),
+    radial-gradient(140% 100% at 45% 40%, transparent 50%, oklch(0.09 0.005 60 / 0.85)),
+    var(--w-bg);
+}
+
+.au-scene { gap: clamp(1rem, calc(3 * var(--w-vw)), 3rem); perspective: 1400px; }
+
+/* 锁芯 */
+.au-lock { position: relative; flex: 0 1 17rem; aspect-ratio: 1 / 1.05; display: flex; justify-content: space-between; padding: 0 4%;
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0); }
+.au-lock::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -8%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, oklch(0.78 0.1 78 / 0.1), transparent); }
+.au-shear { position: absolute; left: -4%; right: -4%; top: 46%; height: 1px; background: color-mix(in oklch, var(--w-fg) 40%, transparent); transition: background-color 0.3s, box-shadow 0.3s; }
+.au-lock[data-open="true"] .au-shear { background: var(--w-accent); box-shadow: 0 0 18px 1px var(--w-accent); animation: au-flash 1.6s ease-out both; }
+@keyframes au-flash { 0% { box-shadow: 0 0 34px 6px var(--w-accent); } }
+.au-pin { position: relative; width: 11.5%; height: 100%; transform: translateY(var(--drop)); transition: transform 0.45s var(--au-ease-snap); transition-delay: calc(var(--i) * 0.07s); }
+.au-pin[data-seated="true"] { transform: none; }
+.au-pin i { position: absolute; left: 0; right: 0; border-radius: 99px; }
+.au-driver { top: 14%; height: 31%; background: linear-gradient(90deg, #6e6f6d, #c5c6c3 38%, #8d8e8b 70%, #5f605e); }
+.au-key { top: 47%; height: var(--len); background: linear-gradient(90deg, #8a6a3c, var(--au-brass) 38%, #a98350 70%, #6e5330); border-radius: 6px 6px 99px 99px; }
+.au-pin[data-seated="true"] .au-key { box-shadow: 0 -6px 16px -4px color-mix(in oklch, var(--w-accent) 70%, transparent); }
+/* 打字时，还没到位的弹子被轮流挑动一下 */
+.au-lock[data-typing="true"] .au-pin:not([data-seated="true"]) { animation: au-pick 1.3s var(--au-ease-out) infinite; animation-delay: calc(var(--i) * -0.37s); }
+@keyframes au-pick { 0%, 60%, 100% { translate: 0 0; } 20% { translate: 0 -9%; } 34% { translate: 0 -2%; } }
+/* 全部到位：下弹子跟着锁芯转走（往一侧倾过去），上弹子留在原位 */
+.au-lock[data-open="true"] .au-key { transform-origin: 50% -30%; animation: au-turn 0.9s 0.3s var(--au-ease-out) both; }
+@keyframes au-turn { to { transform: rotate(-16deg) translateX(-28%); } }
+
+/* 雾面玻璃板 */
+.au-slab { position: relative; flex: 0 1 22rem; padding: 1.9rem 1.9rem 1.5rem; border-radius: 26px; font-size: 14px;
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.035), oklch(1 0 0 / 0.012) 40%, transparent), oklch(0.19 0.007 62 / 0.72);
+  border: 1px solid oklch(1 0 0 / 0.07); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.045), 0 2px 8px oklch(0 0 0 / 0.35), 0 34px 70px -24px oklch(0 0 0 / 0.75);
+  backdrop-filter: blur(22px) saturate(120%);
+  transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 8px), 0) rotateY(calc(var(--px) * -3deg)) rotateX(calc(var(--py) * 2.2deg)); }
+.au-brand { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.5rem; }
+.au-brand .lk-wordmark { font-size: 19px; }
+.au-mark { width: 26px; height: 26px; }
+.au-mark g { transform-origin: 16px 16px; transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+.au-mark[data-turn="true"] g { transform: rotate(90deg); }
+.au-title { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 28px; font-weight: 600; line-height: 1.2; }
+.au-sub { margin-top: 0.4rem; font-size: 13.5px; color: var(--w-faint); }
+.au-form, .au-welcome { animation: au-rise 0.7s var(--au-ease-out) both; }
+@keyframes au-rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.au-form label { display: flex; justify-content: space-between; margin: 1rem 0 0.4rem; font-size: 13px; color: var(--w-soft); }
+.au-form label span { font-size: 12.5px; color: var(--w-faint); }
+.au-field { height: 2.75rem; display: flex; align-items: center; padding: 0 0.9rem; border-radius: 12px; border: 1px solid var(--w-line); background: oklch(0.128 0.005 62 / 0.6);
+  font-size: 14px; white-space: nowrap; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
+.au-field[data-focus="true"] { border-color: oklch(0.77 0.074 176 / 0.6); box-shadow: 0 0 0 3px oklch(0.77 0.074 176 / 0.12); }
+.au-field i { width: 1.5px; height: 1.1em; margin-left: 1px; background: var(--w-accent); animation: au-caret 1s steps(2) infinite; }
+@keyframes au-caret { 50% { opacity: 0; } }
+.au-field-password { letter-spacing: 0.18em; }
+.au-submit { display: flex; align-items: center; justify-content: center; gap: 0.4rem; height: 3rem; margin-top: 1.3rem; border-radius: 13px; background: var(--w-fg); color: oklch(0.17 0.006 62);
+  font-size: 15px; font-weight: 600; transition: transform 0.16s var(--au-ease-out), opacity 0.2s; }
+.au-submit svg { width: 16px; height: 16px; }
+.au-submit[data-press="true"] { transform: scale(0.97); opacity: 0.8; }
+.au-welcome { min-height: 15.6rem; display: flex; flex-direction: column; justify-content: center; }
+.au-welcome .au-sub b { font-weight: 600; }
+.au-line { display: block; height: 1px; margin-top: 1.4rem; background: linear-gradient(90deg, transparent, var(--w-accent), var(--to), transparent) 200% 0 / 200% 100%; animation: au-shimmer 1.4s linear infinite; }
+@keyframes au-shimmer { to { background-position: -200% 0; } }
+
+/* 同一个账号能去的地方 */
+.au-services { display: flex; justify-content: space-between; gap: 0.4rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid oklch(1 0 0 / 0.06); }
+.au-services li { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--lk-display); font-size: 13px; color: var(--w-ghost); transition: color 0.4s; }
+.au-services .lk-bars { height: 0.8rem; width: 7px; }
+.au-services .lk-bars::before { background: var(--w-ghost); }
+.au-services .lk-bars::after { background: var(--w-ghost); transition: background-color 0.4s; }
+.au-services li[data-on="true"] { color: var(--w-fg); }
+.au-services li[data-on="true"] .lk-bars::after { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* 竖向排：登录卡片占满画布，锁芯缩成一小排弹子放在卡片右上角，表单每填一项就顶起一颗 */
+@media (max-aspect-ratio: 1/1) {
+  /* 卡片和弹子叠在同一格里，弹子永远贴着卡片的右上角，画布再高也不会飘到卡片外面；画布很宽（平板）时卡片不跟着拉宽。
+     选择器带上 .lk-w-scene：公共骨架里的 display: flex 和它同级，谁后加载谁生效，不能靠顺序 */
+  .lk-w-scene.au-scene { --fit-h: 346; display: grid; grid-template-columns: minmax(0, 27rem); justify-content: center; align-content: center; }
+  .au-lock { grid-area: 1 / 1; align-self: start; justify-self: end; z-index: 2; margin: 0.85rem 1.15rem 0 0; width: 5.6rem; aspect-ratio: 1 / 0.62; padding: 0; transform: none; flex: none; }
+  .au-lock::after { display: none; }
+  .au-driver { top: 4%; height: 38%; }
+  .au-slab { grid-area: 1 / 1; width: 100%; padding: 1.05rem 1.15rem 0.9rem; transform: none; backdrop-filter: none; }
+  .au-brand { margin-bottom: 0.65rem; }
+  .au-title { font-size: 21px; }
+  .au-form label { margin: 0.5rem 0 0.28rem; }
+  .au-field { height: 2.3rem; }
+  .au-submit { height: 2.5rem; margin-top: 0.8rem; }
+  .au-welcome { min-height: 11.6rem; }
+  .au-services { margin-top: 0.75rem; padding-top: 0.6rem; }
+}

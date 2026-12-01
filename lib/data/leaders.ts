@@ -91,8 +91,8 @@ export const LEADERS: Leader[] = [
     term: "21届",
     image: "/images/leaders/21届-音乐总监-裤子.jpg",
     bio: "locking舞队21届音乐总监，建筑学专业",
-    cardX: "100%",
-    modalY: "0%",
+    cardX: "50%",
+    modalY: "30%",
     role: 'other'
   },
   {
@@ -167,6 +167,7 @@ export const LEADERS: Leader[] = [
     term: "24届",
     image: "/images/leaders/24届-副队长-阿威.jpg",
     bio: "24届locking舞队副队长，目前是信电老博，肥宅desu，欢迎约舞，一起索，锁出青春",
+    cardY: "0%",
     modalY: "10%",
     role: 'vice'
   },
@@ -203,5 +204,5 @@ export const LEADERS: Leader[] = [
   { id: "26-yixi", name: "乙烯", title: "队长", term: "26届", image: "/images/members/25届/乙烯.jpg", bio: "", role: "captain" },
   { id: "26-jiangjiang", name: "姜姜", title: "副队长", term: "26届", image: "/images/members/25届/姜姜.jpg", bio: "", role: "vice" },
   { id: "26-luobo", name: "萝卜", title: "副队长", term: "26届", image: "/images/members/25届/萝卜.jpg", cardX: "50%", bio: "", role: "vice" },
-  { id: "26-maotouying", name: "猫头鹰", title: "副队长", term: "26届", image: "/images/members/25届/猫头鹰.png", bio: "", role: "vice" }
+  { id: "26-maotouying", name: "猫头鹰", title: "副队长", term: "26届", image: "/images/members/25届/猫头鹰.jpg", bio: "", modalY: "30%", role: "vice" }
 ];

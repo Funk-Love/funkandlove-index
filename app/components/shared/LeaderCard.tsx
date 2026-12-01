@@ -24,7 +24,7 @@ export default function LeaderCard({ leader, width, height, priority, onClick }:
         <span className="relative min-h-0 flex-1 overflow-hidden rounded-[2px] bg-stage-2">
           <img src={asset(`/images/leader-previews/${leader.id}.webp`)} alt={leader.name}
             className="h-full w-full object-cover" decoding="async"
-            style={{ objectPosition: `${leader.cardX || '50%'} center` }} loading={priority ? 'eager' : 'lazy'} />
+            style={{ objectPosition: `${leader.cardX || '50%'} ${leader.cardY || '50%'}` }} loading={priority ? 'eager' : 'lazy'} />
           <span className="absolute left-3 top-3 bg-paper/95 px-2 py-1 text-[11px] font-medium tracking-wide text-ink">{leader.term}</span>
         </span>
         <span className="flex min-h-[76px] shrink-0 items-center justify-between gap-2 px-2 pb-1 pt-3 text-ink">

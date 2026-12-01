@@ -1,0 +1,150 @@
+/* 开放模型：纸面章节，用主站的纸、墨和焦橙 */
+.lk-models { position: relative; z-index: 2; margin-top: -2.5rem; border-radius: 2.5rem 2.5rem 0 0; background: var(--color-paper); color: var(--color-ink);
+  padding: clamp(4.5rem, 12vh, 8rem) clamp(1.5rem, 6vw, 7rem) clamp(4rem, 10vh, 7rem); }
+.lm-inner { position: relative; z-index: 1; max-width: 80rem; margin: 0 auto; }
+/* 2K 以上的宽屏：整段等比放大，不让内容缩在中间一小条 */
+@media (min-width: 2200px) { .lm-inner { zoom: 1.4; } }
+.lm-grid-2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 3.5vw, 4rem); align-items: start; margin-top: clamp(2.5rem, 6vh, 4rem); }
+
+/* 模型卡 */
+.lm-cards { display: grid; gap: 1.25rem; }
+.lm-card { position: relative; padding: 1.5rem 1.5rem 1.4rem; border-radius: 1.25rem; border: 1px solid rgb(43 29 20 / 0.14); background: color-mix(in srgb, var(--color-paper) 60%, #fff); box-shadow: var(--shadow-paper-sm);
+  transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s; }
+.lm-card:hover { translate: 0 -3px; box-shadow: var(--shadow-paper); }
+.lm-card-name { display: flex; align-items: center; gap: 0.6rem; font-family: var(--lk-display); font-size: 1.35rem; letter-spacing: -0.01em; }
+.lm-card-name i { font-style: italic; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72; }
+.lm-card-name .lk-bars { height: 1.1rem; }
+.lm-card-name .lk-bars::before { background: var(--color-ink-faint); }
+.lm-card-name .lk-bars::after { background: var(--color-accent-500); }
+.lm-card:hover .lk-bars::before { transform: translateX(1.5px); }
+.lm-card:hover .lk-bars::after { transform: translateX(-1.5px); }
+.lm-card-score { display: flex; align-items: baseline; gap: 0.8rem; margin-top: 0.9rem; font-family: var(--lk-display); font-variation-settings: "SOFT" 30, "opsz" 144; font-size: clamp(3.2rem, 5.4vw, 4.6rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.lm-card-score small { font-family: var(--font-sans); font-size: 0.8rem; letter-spacing: 0; color: var(--color-ink-muted); }
+.lm-card-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 1rem; font-size: 0.9rem; color: var(--color-ink-2); }
+.lm-card-facts b { font-weight: 700; color: var(--color-ink); margin-right: 0.15em; }
+.lm-card-claim { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid rgb(43 29 20 / 0.12); font-size: 0.86rem; line-height: 1.65; color: var(--color-ink-muted); }
+.lm-card-link { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.9rem; font-size: 0.88rem; font-weight: 700; color: var(--color-action); }
+.lm-card-link svg { width: 1rem; height: 1rem; transition: translate 0.2s; }
+.lm-card-link:hover svg { translate: 2px -2px; }
+
+/* 散点图 */
+.lm-chart { margin: 0; padding: 1.3rem 1.3rem 1rem; border-radius: 1.25rem; border: 1px solid rgb(43 29 20 / 0.14); background: color-mix(in srgb, var(--color-paper) 60%, #fff); box-shadow: var(--shadow-paper-sm); }
+.lm-chart figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; margin-bottom: 0.6rem; }
+.lm-chart-title { font-size: 0.95rem; font-weight: 700; }
+.lm-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.8rem; color: var(--color-ink-2); }
+.lm-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.lm-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.lm-legend i[data-series="ours"], .lm-dot[data-series="ours"] { background: #c6431f; fill: #c6431f; }
+.lm-legend i[data-series="others"], .lm-dot[data-series="others"] { background: #12809f; fill: #12809f; }
+.lm-plot { position: relative; }
+.lm-plot svg { display: block; overflow: visible; touch-action: pan-y; }
+.lm-grid { stroke: rgb(43 29 20 / 0.1); stroke-width: 1; }
+.lm-tick, .lm-axis, .lm-band-label { font-family: var(--font-sans); font-size: 11px; fill: var(--color-ink-muted); }
+.lm-axis { font-size: 10.5px; fill: var(--color-ink-faint); }
+.lm-band { fill: rgb(198 67 31 / 0.07); }
+.lm-band-label { fill: var(--color-ink-muted); }
+/* 2px 的纸色描边把重叠的点分开 */
+.lm-dot { stroke: color-mix(in srgb, var(--color-paper) 60%, #fff); stroke-width: 2; outline: none; transition: r 0.2s; }
+.lm-dot[data-series="others"] { opacity: 0.9; }
+.lm-dot[data-on="true"] { stroke: var(--color-ink); }
+.lm-dot:focus-visible { stroke: var(--color-ink); stroke-width: 2.5; }
+.lm-direct { font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; fill: var(--color-ink); paint-order: stroke; stroke: color-mix(in srgb, var(--color-paper) 60%, #fff); stroke-width: 4px; stroke-linejoin: round; }
+.lm-direct tspan { font-weight: 500; fill: var(--color-ink-2); }
+.lm-tip { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0.75rem; border-radius: 0.6rem; background: var(--color-ink); color: var(--color-paper); font-size: 0.78rem; white-space: nowrap; pointer-events: none;
+  transform: translate(14px, -50%); box-shadow: 0 10px 24px -10px rgb(43 29 20 / 0.6); }
+.lm-tip[data-flip="true"] { transform: translate(calc(-100% - 14px), -50%); }
+.lm-tip b { font-size: 0.84rem; }
+.lm-tip span { color: rgb(244 233 216 / 0.75); }
+.lm-table { margin-top: 0.5rem; font-size: 0.8rem; color: var(--color-ink-2); }
+.lm-table summary { cursor: pointer; width: fit-content; padding: 0.3rem 0; color: var(--color-ink-muted); }
+.lm-table table { width: 100%; margin-top: 0.4rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.lm-table th, .lm-table td { padding: 0.36rem 0.5rem; text-align: left; border-bottom: 1px solid rgb(43 29 20 / 0.1); font-weight: 400; }
+.lm-table thead th { font-weight: 700; }
+.lm-table td { text-align: right; }
+.lm-table thead th:not(:first-child) { text-align: right; }
+.lm-table tr[data-ours="true"] th, .lm-table tr[data-ours="true"] td { font-weight: 700; color: var(--color-ink); }
+
+/* 大小核 */
+.lm-cores { margin-top: clamp(1.5rem, 4vh, 2.5rem); padding: 1.5rem; border-radius: 1.25rem; background: var(--color-stage); color: var(--color-paper); box-shadow: var(--shadow-paper); }
+.lm-cores-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.lm-cores-title { font-size: 1.05rem; font-weight: 700; }
+.lm-tabs { display: inline-flex; padding: 3px; border-radius: 99px; background: rgb(244 233 216 / 0.08); }
+.lm-tabs button { height: 2.1rem; padding: 0 1.1rem; border-radius: 99px; font-size: 0.86rem; color: rgb(244 233 216 / 0.65); transition: background-color 0.25s, color 0.25s; }
+.lm-tabs button:hover { color: var(--color-paper); }
+.lm-tabs button[aria-pressed="true"] { background: var(--color-paper); color: var(--color-ink); font-weight: 700; }
+.lm-cores-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3rem); align-items: center; margin-top: 1.4rem; }
+/* 结构示意：输入 → 四颗核 → 融合层（只接三颗大核）→ 输出向量。小核的 512 维绕过融合层，直接排在输出的最前面。
+   列宽写 minmax(0, …)：fr 默认不会小于内容，窄屏上四颗核会把整行撑出屏幕 */
+.lm-arch { --lm-line: rgb(244 233 216 / 0.14); --lm-dim: rgb(244 233 216 / 0.42); --lm-pin: 0.62rem; --lm-beat: 2.4s;
+  display: grid; grid-template-columns: minmax(0, 0.72fr) repeat(3, minmax(0, 1fr)); column-gap: 0.6rem; row-gap: var(--lm-pin); }
+.lm-cores[data-mode="lite"] .lm-arch { --lm-beat: 0.9s; }
+.lm-cores[data-mode="two"] .lm-arch { --lm-beat: 1.5s; }
+.lm-in { grid-column: 1 / -1; padding-bottom: 0.45rem; border-bottom: 1.5px solid rgb(244 233 216 / 0.5); font-size: 0.68rem; letter-spacing: 0.2em; color: rgb(244 233 216 / 0.6); }
+
+.lm-chip { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 0.55rem; padding: 0.65rem; border-radius: 0.9rem; border: 1px solid var(--lm-line);
+  background: rgb(244 233 216 / 0.03); color: var(--lm-dim); transition: background-color 0.5s, border-color 0.5s, color 0.5s, box-shadow 0.5s; }
+/* 引脚：上面接输入，下面接融合层（小核接旁路） */
+.lm-chip::before, .lm-chip::after, .lm-fuse::after, .lm-bypass::before { content: ""; position: absolute; left: calc(50% - 0.75px); width: 1.5px; height: var(--lm-pin); background: var(--lm-line); transition: background-color 0.5s; }
+.lm-chip::before { top: calc(-1 * var(--lm-pin) - 1px); }
+.lm-chip::after, .lm-fuse::after { bottom: calc(-1 * var(--lm-pin) - 1px); }
+.lm-chip-name { display: flex; flex-direction: column; gap: 0.12rem; }
+.lm-chip-name b { font-size: 0.95rem; line-height: 1.2; }
+.lm-chip-name small { font-size: 0.66rem; line-height: 1.35; }
+/* 一格一层：小核 6 层，大核 24 层。格子排在芯片底部，大小核一眼能比出深浅 */
+.lm-die { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; margin-top: auto; }
+.lm-die i { height: 0.4rem; border-radius: 1.5px; background: currentColor; opacity: 0.2; transition: background-color 0.5s, opacity 0.5s; }
+.lm-chip-facts { display: flex; flex-wrap: wrap; gap: 0 0.5rem; font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.5; white-space: nowrap; }
+
+.lm-bypass { position: relative; }
+.lm-bypass::before { top: 0; bottom: calc(-1 * var(--lm-pin) - 1px); height: auto; }
+.lm-fuse { grid-column: 2 / -1; position: relative; display: flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 2.1rem; border-radius: 0.6rem; border: 1px solid var(--lm-line); color: var(--lm-dim);
+  transition: border-color 0.5s, color 0.5s, background-color 0.5s; }
+.lm-fuse b { font-size: 0.74rem; font-weight: 500; letter-spacing: 0.2em; }
+.lm-fuse small { font-family: var(--font-mono); font-size: 0.62rem; opacity: 0.75; }
+/* 输出向量：两段和上面的列对齐，哪一段亮就是这个模式用到了哪一段 */
+.lm-out { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+@supports not (grid-template-columns: subgrid) { .lm-out { grid-template-columns: minmax(0, 0.72fr) minmax(0, 3fr); column-gap: 0.6rem; } }
+.lm-out span { display: grid; place-items: center; min-height: 1.75rem; border-radius: 0.5rem; border: 1px solid var(--lm-line); font-family: var(--font-mono); font-size: 0.66rem; color: var(--lm-dim); white-space: nowrap;
+  transition: border-color 0.5s, color 0.5s, background-color 0.5s; }
+.lm-out-big { grid-column: 2 / -1; }
+
+/* 点亮：小核始终在用；大核、融合层和后一段输出只在两阶段、全量时用 */
+.lm-cores .lm-chip-little, .lm-cores:not([data-mode="lite"]) .lm-chip-big {
+  background: rgb(242 183 5 / 0.12); border-color: var(--color-pop-500); color: var(--color-paper); box-shadow: 0 0 26px -10px var(--color-pop-500); }
+.lm-cores .lm-chip-little::before, .lm-cores .lm-chip-little::after, .lm-cores .lm-bypass::before,
+.lm-cores:not([data-mode="lite"]) .lm-chip-big::before, .lm-cores:not([data-mode="lite"]) .lm-chip-big::after, .lm-cores:not([data-mode="lite"]) .lm-fuse::after { background: var(--color-pop-500); }
+.lm-cores .lm-chip-little .lm-die i, .lm-cores:not([data-mode="lite"]) .lm-chip-big .lm-die i { background: var(--color-pop-500); opacity: 0.32; }
+.lm-cores:not([data-mode="lite"]) .lm-fuse, .lm-cores .lm-out-little, .lm-cores:not([data-mode="lite"]) .lm-out-big { border-color: var(--color-pop-500); color: var(--color-paper); background: rgb(242 183 5 / 0.1); }
+/* 在用的核逐层亮过去；一轮的时长跟着吞吐走，轻量最快，全量最慢 */
+.lm-cores[data-run="true"] .lm-chip-little .lm-die i, .lm-cores[data-run="true"]:not([data-mode="lite"]) .lm-chip-big .lm-die i {
+  animation: lm-layer var(--lm-beat) linear infinite; animation-delay: calc(var(--i) * var(--lm-beat) / var(--n) - var(--lm-beat)); }
+@keyframes lm-layer { 0% { opacity: 1; } 28%, 100% { opacity: 0.32; } }
+/* 两阶段：大核这一路晚一拍亮，先粗筛再重排 */
+.lm-cores[data-mode="two"] .lm-chip-big, .lm-cores[data-mode="two"] .lm-chip-big::before, .lm-cores[data-mode="two"] .lm-chip-big::after, .lm-cores[data-mode="two"] .lm-chip-big .lm-die i,
+.lm-cores[data-mode="two"] .lm-fuse, .lm-cores[data-mode="two"] .lm-fuse::after, .lm-cores[data-mode="two"] .lm-out-big { transition-delay: 0.7s; }
+.lm-stats { display: grid; gap: 0.9rem; }
+.lm-stats div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgb(244 233 216 / 0.12); }
+.lm-stats dt { font-size: 0.84rem; color: rgb(244 233 216 / 0.6); white-space: nowrap; }
+.lm-stats dd { font-family: var(--lk-display); font-variation-settings: "SOFT" 30, "opsz" 72; font-size: clamp(1.3rem, 2.2vw, 1.9rem); line-height: 1.25; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+/* 没有数字的那一格（两阶段没有单独的吞吐）字号、行高和别的一样，只是压暗：切换模式时这一行不变高 */
+.lm-stats dd[data-empty="true"] { color: rgb(244 233 216 / 0.35); }
+.lm-cores-note { display: grid; margin-top: 1.1rem; font-size: 0.88rem; line-height: 1.6; color: rgb(244 233 216 / 0.7); }
+.lm-cores-note p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.3s; }
+.lm-cores-note p[data-on="true"] { opacity: 1; }
+.lm-foot { margin-top: 1.6rem; max-width: 62rem; font-size: 0.78rem; line-height: 1.7; color: var(--color-ink-muted); }
+
+@media (max-width: 899px) {
+  .lk-models { margin-top: -1.5rem; border-radius: 1.5rem 1.5rem 0 0; }
+  .lm-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .lm-chart { padding: 1rem 0.8rem 0.8rem; }
+  .lm-cores { padding: 1.1rem; }
+  .lm-cores-body { grid-template-columns: minmax(0, 1fr); }
+  .lm-arch { column-gap: 0.4rem; }
+  .lm-chip { gap: 0.4rem; padding: 0.45rem; border-radius: 0.7rem; }
+  .lm-chip-name b { font-size: 0.84rem; }
+  .lm-chip-name small { font-size: 0.56rem; }
+  .lm-die i { height: 0.32rem; }
+  .lm-chip-facts { font-size: 0.54rem; }
+  .lm-fuse { gap: 0.5rem; }
+  .lm-out span { font-size: 0.6rem; }
+}

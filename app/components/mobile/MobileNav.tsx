@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { NAV_LINKS } from "@/lib/constants";
-import { getIcon } from "@/lib/icons";
+import { LOCK_PRODUCTS } from "@/lib/data/lock";
+import { homeHref, isCurrentPath } from "@/lib/nav";
 import BrandMark from "../shared/BrandMark";
 import { useModalFocus } from "../../hooks/useModalFocus";
 import NavPlayer from "../music/NavPlayer";
+import TransitionLink from "../transition/TransitionLink";
 
 interface Props {
   onJoinClick: () => void;
 }
-
-const TOAST_DURATION_MS = 2500;
 
 /** 尊重系统「减少动态效果」设置 */
 function scrollBehavior(): ScrollBehavior {
@@ -28,25 +29,21 @@ const ITEM =
   "flex items-center justify-between w-full min-h-14 px-5 py-4 text-left text-ink text-lg font-bold transition-colors duration-150 active:bg-pop-500/35";
 
 /**
- * 移动端导航:右上角品牌 icon 小按钮打开抽屉，播放器位于抽屉内。
- * 抽屉含锚点跳转、活动/周边/产品外链组、加入我们 CTA。
- * 「计划」等 coming-soon 项只弹底部 toast 提示,不跳转。
- * 抽屉 / toast 的进出场走 framer AnimatePresence(D5)。
+ * 移动端导航:右上角的菜单按钮(队徽加两道横线的小胶囊)打开抽屉，播放器位于抽屉内。首页和子页面共用。
+ * 抽屉含首页锚点、独立页面入口(工坊下面带各产品的直达入口)、加入我们 CTA。跨页面的链接走过场。
+ * 首页上锚点在页内滚动;其他页面上锚点是回首页对应位置的链接。
+ * 抽屉的进出场走 framer AnimatePresence(D5)。
  */
 export default function MobileNav({ onJoinClick }: Props) {
   const [open, setOpen] = useState(false);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   /** 待跳转的锚点;抽屉关闭、body 解锁后再滚动(用 ref 避免 effect 内 setState) */
   const pendingTarget = useRef<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pathname = usePathname();
+  const onHome = isCurrentPath(pathname, "/");
 
   useBodyScrollLock(open);
 
-  const close = () => {
-    setOpen(false);
-    setExpandedId(null);
-  };
+  const close = () => setOpen(false);
   const dialogRef = useRef<HTMLElement>(null);
   useModalFocus(open, dialogRef, close);
 
@@ -74,31 +71,16 @@ export default function MobileNav({ onJoinClick }: Props) {
     el.focus({ preventScroll: true });
   }, [open]);
 
-  const showToast = (message: string) => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    setToast(message);
-    toastTimer.current = setTimeout(() => {
-      setToast(null);
-      toastTimer.current = null;
-    }, TOAST_DURATION_MS);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-    };
-  }, []);
-
-  const handleComingSoon = (message: string) => {
-    close();
-    showToast(message);
-  };
-
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="打开菜单" aria-expanded={open} aria-haspopup="dialog"
-        className="fixed top-4 right-4 z-40 w-11 h-11 rounded-full bg-paper text-ink border-2 border-ink shadow-paper-sm flex items-center justify-center transition-[transform,translate,box-shadow] duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
+        className="fixed top-4 right-4 z-40 h-11 pl-1.5 pr-3.5 rounded-full bg-paper text-ink border-2 border-ink shadow-paper-sm flex items-center gap-2 transition-[transform,translate,box-shadow] duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
         <BrandMark className="w-7 h-7" />
+        {/* 菜单记号：只有队徽时看不出能点（用户反馈过），两道横线说明这里能展开 */}
+        <span aria-hidden className="flex flex-col gap-[5px]">
+          <span className="block w-4 h-0.5 rounded-full bg-ink" />
+          <span className="block w-4 h-0.5 rounded-full bg-ink" />
+        </span>
       </button>
 
       <AnimatePresence>
@@ -149,110 +131,60 @@ export default function MobileNav({ onJoinClick }: Props) {
               <nav className="flex-1">
                 <ul className="divide-y divide-ink/15">
                   {NAV_LINKS.map((link) => {
-                    if (link.kind === "coming-soon") {
+                    if (link.path) {
+                      const current = isCurrentPath(pathname, link.path);
                       return (
                         <li key={link.id}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleComingSoon(link.message ?? "功能筹备中，敬请期待")
-                            }
-                            className={ITEM}
-                          >
+                          <TransitionLink href={link.path} onClick={close} aria-current={current ? "page" : undefined} className={ITEM}>
                             <span>{link.label}</span>
-                            <span className="font-mono text-[10px] tracking-[0.2em] uppercase px-2 py-0.5 rounded-full bg-pop-500 text-ink">
-                              soon
+                            {/* 双竖线:独立页面的记号,当前页点亮 */}
+                            <span aria-hidden className="flex items-center gap-[3px]">
+                              <span className="w-[1.5px] h-4 rounded-full bg-ink/30" />
+                              <span className={`w-[1.5px] h-4 rounded-full ${current ? "bg-accent-500" : "bg-ink/30"}`} />
                             </span>
-                          </button>
+                          </TransitionLink>
+                          {/* 工坊下面直接列出各产品,点了新标签页打开 */}
+                          {link.id === "lock" && (
+                            <ul className="grid grid-cols-2 gap-2 px-5 pb-5">
+                              {LOCK_PRODUCTS.map((product) => (
+                                <li key={product.id}>
+                                  <a href={product.url} target="_blank" rel="noopener noreferrer" onClick={close}
+                                    className="flex items-center justify-between h-12 px-3.5 rounded-xl border border-ink/15 bg-paper-2/60 text-ink transition-colors duration-150 active:bg-pop-500/35">
+                                    <span className="lockmark text-[1.15rem] font-medium"><i>Lock</i><b>{product.suffix}</b></span>
+                                    <ArrowUpRight aria-hidden className="w-3.5 h-3.5 text-ink-faint" strokeWidth={2.2} />
+                                  </a>
+                                </li>
+                              ))}
+                              <li>
+                                {/* 已经在工坊页:关抽屉后滚过去;在别的页面:带锚点过场进工坊 */}
+                                <TransitionLink href={`${link.path}#lock-models`}
+                                  onClick={(event) => {
+                                    if (current) { event.preventDefault(); handleAnchor("#lock-models"); } else close();
+                                  }}
+                                  className="flex items-center justify-between h-12 px-3.5 rounded-xl border border-ink/15 bg-paper-2/60 text-ink text-[15px] font-bold transition-colors duration-150 active:bg-pop-500/35">
+                                  <span>开放模型</span>
+                                  <ArrowRight aria-hidden className="w-3.5 h-3.5 text-ink-faint" strokeWidth={2.2} />
+                                </TransitionLink>
+                              </li>
+                            </ul>
+                          )}
                         </li>
                       );
                     }
-                    if (link.href) {
-                      return (
-                        <li key={link.id}>
-                          <button
-                            type="button"
-                            onClick={() => handleAnchor(link.href!)}
-                            className={ITEM}
-                          >
+                    if (!link.href) return null;
+                    return (
+                      <li key={link.id}>
+                        {onHome ? (
+                          <button type="button" onClick={() => handleAnchor(link.href!)} className={ITEM}>
                             <span>{link.label}</span>
                           </button>
-                        </li>
-                      );
-                    }
-                    if (link.url) {
-                      return (
-                        <li key={link.id}>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={ITEM}
-                          >
+                        ) : (
+                          <TransitionLink href={homeHref(link.href)} onClick={close} className={ITEM}>
                             <span>{link.label}</span>
-                            <ArrowUpRight className="w-5 h-5 text-ink-muted" />
-                          </a>
-                        </li>
-                      );
-                    }
-                    if (link.subLinks) {
-                      const isExpanded = expandedId === link.id;
-                      return (
-                        <li key={link.id}>
-                          <button
-                            type="button"
-                            onClick={() => setExpandedId(isExpanded ? null : link.id)}
-                            aria-expanded={isExpanded}
-                            className={ITEM}
-                          >
-                            <span>{link.label}</span>
-                            <ChevronDown
-                              className={`w-5 h-5 text-ink-muted transition-transform duration-200 ${
-                                isExpanded ? "rotate-180" : ""
-                              }`}
-                              strokeWidth={2.25}
-                            />
-                          </button>
-                          <AnimatePresence initial={false}>
-                            {isExpanded && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="overflow-hidden"
-                              >
-                                <ul className="pb-2 bg-paper-2 border-t border-ink/15">
-                                  {link.subLinks.map((sub) => {
-                                    const Icon = getIcon(sub.icon);
-                                    return (
-                                      <li key={sub.id}>
-                                        <a
-                                          href={sub.url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="flex items-center gap-3 min-h-12 pl-6 pr-5 py-3 text-ink text-base font-bold transition-colors active:bg-pop-500/35"
-                                        >
-                                          {Icon && (
-                                            <Icon
-                                              className="w-5 h-5 text-accent-600 shrink-0"
-                                              strokeWidth={2.25}
-                                            />
-                                          )}
-                                          <span className="flex-1">{sub.label}</span>
-                                          <ArrowUpRight className="w-4 h-4 text-ink-muted" />
-                                        </a>
-                                      </li>
-                                    );
-                                  })}
-                                </ul>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </li>
-                      );
-                    }
-                    return null;
+                          </TransitionLink>
+                        )}
+                      </li>
+                    );
                   })}
                 </ul>
               </nav>
@@ -273,24 +205,6 @@ export default function MobileNav({ onJoinClick }: Props) {
                 </p>
               </div>
             </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* coming-soon 提示:底部居中胶囊,不拦截交互,自动消失 */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            key="toast"
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 12, x: "-50%" }}
-            animate={{ opacity: 1, y: 0, x: "-50%" }}
-            exit={{ opacity: 0, y: 12, x: "-50%" }}
-            transition={{ duration: 0.2 }}
-            className="fixed bottom-8 left-1/2 z-60 max-w-[calc(100vw-2rem)] px-5 py-3 rounded-full bg-ink text-paper border-2 border-pop-500 shadow-action text-base font-bold text-center pointer-events-none"
-          >
-            {toast}
           </motion.div>
         )}
       </AnimatePresence>

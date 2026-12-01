@@ -28,33 +28,16 @@ export interface Feature {
 }
 
 /**
- * 活动子菜单配置
- */
-export interface ActivitySubLink {
-  id: string;
-  label: string;
-  url: string;
-  /** 图标名,由 lib/icons.ts 解析 */
-  icon?: IconName;
-}
-
-/**
  * 导航链接配置
+ * href 和 path 二选一。
  */
 export interface NavLink {
   id: string;
   label: string;
-  /** 页内锚点(如 "#team") */
+  /** 首页内的锚点（如 "#team"）。在其他页面上，导航会把它变成回到首页对应位置的链接 */
   href?: string;
-  url?: string;
-  subLinks?: ActivitySubLink[];
-  /**
-   * "coming-soon":功能未上线,点击只弹提示,不跳转。
-   * 桌面 Navigation 与移动 MobileNav 共用同一行为。
-   */
-  kind?: "coming-soon";
-  /** kind === "coming-soon" 时的提示文案 */
-  message?: string;
+  /** 站内独立页面的路径（如 "/lock/"） */
+  path?: string;
 }
 
 /**
@@ -109,19 +92,30 @@ export const SITE_CONFIG = {
   // 图片路径配置
   images: {
     /**
-     * Hero 背景图片（使用团队合照）
-     * 建议尺寸: 6000x4000px
-     * 用途: 主页顶部全屏背景，与Team section共用同一张图
+     * 团队合照（桌面 Team 整屏、移动端相框共用）
+     * 换届换照片时用新文件名（带年份），避开浏览器与 OSS 处理结果的缓存；
+     * 下面两项跟着一起换，scripts/gen-lqip.mjs 的 SOURCES 同步。
      */
-    hero: "/images/team-bg.jpg",
-    
+    teamPhoto: "/images/team-2026.jpg",
+
+    /** teamPhoto 的原图像素尺寸，桌面整屏裁切按这个比例摆放 */
+    teamPhotoSize: { width: 7008, height: 4672 },
+
     /**
-     * 团队合照
-     * 建议尺寸: 800x600px (4:3) 或 1200x800px
-     * 用途: 团队介绍区域展示
+     * 桌面整屏裁切时的纵向重心（0 顶 ~ 1 底，等同 object-position 的 y）。
+     * 这张照片人物集中在下方三分之二、顶部是树，取 0.8 让宽屏也能保住前排。
      */
-    teamPhoto: "/images/team-photo.jpg",
-    
+    teamPhotoFocusY: 0.8,
+
+    /** 合照的模糊占位图，由 `npm run lqip` 从 teamPhoto 生成 */
+    teamPhotoLqip: "/images/team-2026-lqip.webp",
+
+    /**
+     * 合照成员轮廓与花名
+     * 坐标系与 teamPhoto 原图像素一致；文件缺失时合照照常显示，只是没有悬停花名。
+     */
+    teamOutlines: "/images/team-2026.json",
+
     /**
      * 团队特色背景图片
      * 建议尺寸: 1920x1080px (16:9)
@@ -148,82 +142,12 @@ export const SITE_CONFIG = {
 
 /**
  * 导航链接配置
- * 用于顶部导航栏和平滑滚动
+ * 桌面 Navigation 与移动 MobileNav 共用，顺序即显示顺序。
+ * 活动、周边两个子站在重构完成前不对外，这里不放入口。
  */
 export const NAV_LINKS: NavLink[] = [
-  { 
-    id: "home", 
-    label: "首页", 
-    href: "#hero" 
-  },
-  {
-    id: "plan",
-    label: "计划",
-    kind: "coming-soon",
-    message: "Funk&Love训练计划功能还在制作中，预计在下个大版本加入",
-  },
-  { 
-    id: "team", 
-    label: "队伍", 
-    href: "#team" 
-  },
-  { 
-    id: "activities", 
-    label: "活动",
-    subLinks: [
-      {
-        id: "halloween",
-        label: "万圣节特别活动",
-        url: "https://activities.funk-and.love/activities/2025/halloween-club/index.html",
-        icon: "Ghost"
-      },
-      {
-        id: "xiaoming",
-        label: "小明大师课",
-        url: "https://activities.funk-and.love/activities/2025/xiaoming-masterclass/index.html",
-        icon: "Target"
-      },
-      {
-        id: "funk-you-up",
-        label: "2025快闪",
-        url: "https://activities.funk-and.love/activities/2025/funk-you-up/index.html",
-        icon: "Zap"
-      }
-    ]
-  },
-  { 
-    id: "history", 
-    label: "历史", 
-    href: "#leaders" 
-  },
-  {
-    id: "merch",
-    label: "周边",
-    subLinks: [
-      {
-        id: "jersey2026",
-        label: "2026队服",
-        url: "https://merch.funk-and.love/jersey2026/",
-        icon: "Shirt"
-      }
-    ]
-  },
-  {
-    id: "products",
-    label: "产品",
-    subLinks: [
-      {
-        id: "lockcloud",
-        label: "LockCloud",
-        url: "https://cloud.funk-and.love",
-        icon: "Cloud"
-      },
-      {
-        id: "lockai",
-        label: "LockAI",
-        url: "https://ai.funk-and.love",
-        icon: "Bot"
-      }
-    ]
-  }
+  { id: "home", label: "首页", href: "#hero" },
+  { id: "team", label: "队伍", href: "#team" },
+  { id: "history", label: "历史", href: "#leaders" },
+  { id: "lock", label: "工坊", path: "/lock/" },
 ];

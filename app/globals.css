@@ -441,4 +441,8 @@ body {
 @keyframes locker-onstage { from { opacity: .4; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .locker-announcement { animation: none; } }
 
-.nav-dropdown-paper { box-shadow: 0 18px 45px #100b0929; border: 1px solid #2b1d1424; border-top: 2px solid var(--color-action); }
+
+/* Lock 字标：Lock 用软的斜衬线，后缀收一点。导航菜单、过场的门、工坊页共用同一种写法 */
+.lockmark { font-family: var(--font-fraunces), Georgia, "Songti SC", serif; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.lockmark i { font-style: italic; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72; }
+.lockmark b { font-weight: inherit; margin-left: 0.04em; opacity: 0.72; font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 72; }

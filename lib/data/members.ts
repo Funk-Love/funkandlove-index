@@ -70,18 +70,40 @@ export const GENERATIONS: Generation[] = [
     term: "25届",
     year: "2025",
     members: [
+      { name: "1+", image: buildMemberImageUrl("25届", "1+") },
       { name: "bc", image: buildMemberImageUrl("25届", "bc") },
       { name: "Hofmann", image: buildMemberImageUrl("25届", "Hofmann") },
       { name: "乙烯", image: buildMemberImageUrl("25届", "乙烯") },
       { name: "姜姜", image: buildMemberImageUrl("25届", "姜姜") },
       { name: "小咩", image: buildMemberImageUrl("25届", "小咩") },
       { name: "小展", image: buildMemberImageUrl("25届", "小展") },
+      { name: "小熊", image: buildMemberImageUrl("25届", "小熊") },
       { name: "晓秾", image: buildMemberImageUrl("25届", "晓秾") },
       { name: "树叶", image: buildMemberImageUrl("25届", "树叶") },
-      { name: "猫头鹰", image: buildMemberImageUrl("25届", "猫头鹰", "png") },
+      { name: "然然", image: buildMemberImageUrl("25届", "然然") },
+      { name: "猫头鹰", image: buildMemberImageUrl("25届", "猫头鹰") },
       { name: "萝卜", image: buildMemberImageUrl("25届", "萝卜") },
       { name: "豆子", image: buildMemberImageUrl("25届", "豆子") },
       { name: "饺子", image: buildMemberImageUrl("25届", "饺子") },
+    ]
+  },
+  {
+    term: "26届",
+    year: "2026",
+    members: [
+      { name: "Aekes", image: buildMemberImageUrl("26届", "Aekes") },
+      { name: "Andrew", image: buildMemberImageUrl("26届", "Andrew") },
+      { name: "Kevin", image: buildMemberImageUrl("26届", "Kevin") },
+      { name: "ky", image: buildMemberImageUrl("26届", "ky") },
+      { name: "yikan", image: buildMemberImageUrl("26届", "yikan") },
+      { name: "含含", image: buildMemberImageUrl("26届", "含含") },
+      { name: "小七", image: buildMemberImageUrl("26届", "小七") },
+      { name: "小淮", image: buildMemberImageUrl("26届", "小淮") },
+      { name: "小溯", image: buildMemberImageUrl("26届", "小溯") },
+      { name: "琳琳", image: buildMemberImageUrl("26届", "琳琳") },
+      { name: "蓝蓝", image: buildMemberImageUrl("26届", "蓝蓝") },
+      { name: "西瓜", image: buildMemberImageUrl("26届", "西瓜") },
+      { name: "追追", image: buildMemberImageUrl("26届", "追追") },
     ]
   }
 ];

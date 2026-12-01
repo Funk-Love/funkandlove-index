@@ -45,3 +45,9 @@
   .nav-player, .nav-player[data-active="true"], .nav-brand-name, .nav-brand-group[data-player-active="true"] .nav-brand-name,
   .nav-brand-icon, .nav-player button { transition: none; transform: none; }
 }
+/* 深色导航（工坊页）：迷你播放器里的墨色、纸色对调。
+   同一个元素上 --color-ink: var(--color-paper) 会取到被改写后的 --color-paper（深色），字就看不见了；
+   所以先在外层取一份原值，再在播放器上改写。 */
+.nav-dark { --np-fg: var(--color-paper); --np-bg: var(--color-stage); --np-hot: var(--color-pop-400); }
+.nav-dark .nav-player { --color-ink: var(--np-fg); --color-ink-muted: color-mix(in srgb, var(--np-fg) 62%, transparent);
+  --color-paper: var(--np-bg); --color-paper-2: rgb(255 255 255 / .1); --color-paper-4: rgb(255 255 255 / .28); --color-action: var(--np-hot); }

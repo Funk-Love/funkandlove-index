@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "../..");
 
-const SOURCES = ["public/images/team-bg.jpg"];
+// 与 lib/constants.ts 的 SITE_CONFIG.images.teamPhoto 保持一致。
+const SOURCES = ["public/images/team-2026.jpg"];
 
 const LQIP_WIDTH = 40;
 const LQIP_QUALITY = 40;

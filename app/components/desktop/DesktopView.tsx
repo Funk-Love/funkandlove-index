@@ -14,6 +14,8 @@ import RecruitDialog from "../shared/RecruitDialog";
 import { useSnapScroll } from "../../hooks/useSnapScroll";
 import { useSectionTracker } from "../../hooks/useSectionTracker";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { useHashOnMount } from "../../hooks/useHashOnMount";
+import { useRouteReady } from "../transition/context";
 
 /**
  * 桌面 7 段的 id 与顺序。useSnapScroll / SectionIndicator 以此为硬契约:
@@ -33,12 +35,44 @@ const SECTION_IDS = [
 ];
 
 /**
+ * 首屏的 3D 唱片有没有建好（或者这次根本不会建）。
+ * 建场景要编译着色器、上传贴图，会占住主线程一两百毫秒；它本来是页面出现 200 毫秒后才开始建的，
+ * 从工坊过场回来时正好落在门拉开的头几帧上，门就顿一下。所以让门等它建完再开。
+ * 不会建的情况（窄窗口、触屏、减少动效、带锚点回来时首屏不在视野里）直接算好；出错或太慢，到点也算好。
+ */
+function useHeroSettled() {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const done = () => setSettled(true);
+    let observer: MutationObserver | undefined;
+    let timer = 0;
+    let second = 0;
+    // 等两帧再看：带锚点回来时页面这时才滚到位
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => {
+      const host = document.querySelector<HTMLElement>(".vinyl-visual");
+      const wants3d = matchMedia("(min-width: 1024px) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const box = host?.getBoundingClientRect();
+      const inView = box ? box.bottom > 0 && box.top < window.innerHeight : false;
+      if (!host || !wants3d || !inView || host.dataset.scene === "ready") { done(); return; }
+      observer = new MutationObserver(() => { if (host.dataset.scene === "ready") done(); });
+      observer.observe(host, { attributes: true, attributeFilter: ["data-scene"] });
+      timer = window.setTimeout(done, 2600);
+    }); });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); observer?.disconnect(); window.clearTimeout(timer); };
+  }, []);
+  return settled;
+}
+
+/**
  * 桌面端总装:7 段单页 + section 指示器。
  * 普通模式:前四段及 leaders 入口做锚点切换，leaders 内部自由横滚。
  * reduced-motion:关闭吸附与劫持,走原生滚动;锚点即时跳转;位置追踪改用 useSectionTracker(D6)。
  */
 export default function DesktopView() {
   const reducedMotion = usePrefersReducedMotion();
+  useHashOnMount();
+  // 从别的页面过场回来时，门等这一声再开：要等首屏的 3D 唱片建好
+  useRouteReady("/", useHeroSettled());
   const [recruitOpen, setRecruitOpen] = useState(false);
   const openRecruit = useCallback(() => setRecruitOpen(true), []);
   const [contentFits, setContentFits] = useState(false);

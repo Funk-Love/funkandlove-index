@@ -1,0 +1,59 @@
+/* ============================================================
+ * 页面过场：两扇门
+ *
+ * 门从左右合到中间，字标在门缝处断开，门缝两侧各一道细竖线（合起来就是家族的双竖线）。
+ * 去工坊：暖黑的门，「Lock ‖ 工坊」；回首页：深棕的门，「Funk ‖ &Love」。
+ * 位移全部由 GSAP 写 transform；这里只管静态样子、等待时的节奏和减少动效。
+ * ============================================================ */
+
+/* 闲置时用 display:none 而不是 visibility:hidden：隐藏但仍参与排版的文字会让浏览器去取它的字体，
+   首页首屏就会多取两个 Fraunces 文件 */
+.pt { position: fixed; inset: 0; z-index: 200; overflow: hidden; contain: strict; display: none; }
+.pt:not([data-phase="idle"]) { display: block; }
+/* 脚本迟迟没接管（比如加载失败）时，直接打开子页面的那扇门不能一直挡着 */
+.pt[data-boot="true"]:not([data-js]) { animation: pt-failsafe 0s 9s forwards; }
+@keyframes pt-failsafe { to { visibility: hidden; pointer-events: none; } }
+.pt[data-boot="true"]:not([data-js]) { pointer-events: auto; }
+
+.pt[data-side="lock"] { --pt-bg: oklch(0.158 0.006 62); --pt-glow: oklch(0.3 0.02 62 / 0.55); --pt-fg: #f4e9d8; }
+.pt[data-side="home"] { --pt-bg: #1e1410; --pt-glow: rgb(88 56 36 / 0.55); --pt-fg: #f4e9d8; }
+
+.pt-door { position: absolute; top: 0; bottom: 0; width: 50.05%; display: flex; align-items: center; color: var(--pt-fg); will-change: transform; }
+.pt-door-l { left: 0; justify-content: flex-end; padding-right: clamp(1rem, 2.6vw, 2.6rem);
+  background: radial-gradient(70vmax 60vmax at 100% 50%, var(--pt-glow), transparent 70%), var(--pt-bg); }
+.pt-door-r { right: 0; justify-content: flex-start; padding-left: clamp(1rem, 2.6vw, 2.6rem);
+  background: radial-gradient(70vmax 60vmax at 0% 50%, var(--pt-glow), transparent 70%), var(--pt-bg); }
+.pt[data-phase="idle"] .pt-door-l { transform: translateX(-101%); }
+.pt[data-phase="idle"] .pt-door-r { transform: translateX(101%); }
+/* 门边一道极淡的线，合拢前能看出是两扇门 */
+.pt-door-l { box-shadow: inset -1px 0 0 rgb(244 233 216 / 0.06); }
+.pt-door-r { box-shadow: inset 1px 0 0 rgb(244 233 216 / 0.06); }
+
+/* 门缝两侧的竖线：左门那道是纸色，右门那道是焦橙 */
+.pt-bar { position: absolute; top: 50%; width: max(2px, 0.16vw); height: clamp(3.4rem, 9.5vw, 8.6rem); margin-top: calc(clamp(3.4rem, 9.5vw, 8.6rem) / -2); border-radius: 2px; transform-origin: 50% 50%; }
+.pt-door-l .pt-bar { right: max(3px, 0.24vw); background: rgb(244 233 216 / 0.5); }
+.pt-door-r .pt-bar { left: max(3px, 0.24vw); background: #e4572e; }
+/* 等页面的时候：抬起、停、扣下、停。两道线错开半拍 */
+.pt[data-wait="true"] .pt-bar { animation: pt-wait 1.5s infinite; }
+.pt[data-wait="true"] .pt-door-r .pt-bar { animation-delay: 0.12s; }
+@keyframes pt-wait {
+  0%, 100% { translate: 0 0; }
+  9%, 24% { translate: 0 -7px; animation-timing-function: cubic-bezier(0.34, 1.9, 0.64, 1); }
+  33%, 56% { translate: 0 0; }
+  65%, 78% { translate: 0 -7px; animation-timing-function: cubic-bezier(0.34, 1.9, 0.64, 1); }
+  88% { translate: 0 0; }
+}
+
+.pt-word { display: none; font-size: clamp(3.2rem, 10.5vw, 9.5rem); line-height: 1; white-space: nowrap; will-change: transform, opacity; }
+.pt[data-side="lock"] .pt-word-lock, .pt[data-side="home"] .pt-word-home { display: block; }
+.pt-word-lock.lockmark { font-weight: 560; letter-spacing: -0.03em; padding-right: 0.06em; }
+.pt-word-lock.lockmark i { font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; transition: opacity 0.3s ease-out; }
+/* 字体没到之前先不显示 Lock（脚本会在字体就绪或超时后放开） */
+.pt:not([data-fonts="ready"]) .pt-word-lock.lockmark i { opacity: 0; }
+.pt-word-cjk { font-size: clamp(2.2rem, 6.6vw, 6rem); font-weight: 800; letter-spacing: 0.04em; }
+.pt-word-home { font-family: var(--font-display); letter-spacing: 0.01em; }
+.pt-word-home em { font-style: normal; font-family: var(--font-sans); font-weight: 700; color: #f2b705; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt[data-wait="true"] .pt-bar { animation: none; }
+}

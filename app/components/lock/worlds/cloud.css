@@ -1,0 +1,106 @@
+/* LockCloud 的世界：浅色主题（它的默认主题），播放器舞台始终深色 */
+.cl {
+  --w-bg: oklch(0.984 0.003 80);
+  --w-fg: oklch(0.225 0.008 60);
+  --w-soft: oklch(0.43 0.008 60);
+  --w-faint: oklch(0.6 0.007 70);
+  --w-line: oklch(0.912 0.005 78);
+  --w-line-strong: oklch(0.855 0.006 78);
+  --w-accent: oklch(0.56 0.16 262);
+  --w-accent-ink: oklch(0.48 0.15 262);
+  --w-accent-deep: oklch(0.72 0.13 262);
+  --cl-surface: oklch(0.998 0.001 80);
+  --cl-frame: oklch(0.935 0.006 78);
+  --cl-stage: oklch(0.13 0.004 60);
+  --cl-stage-fg: oklch(0.95 0.005 80);
+  --cl-stage-soft: oklch(0.78 0.006 80);
+  --cl-stage-faint: oklch(0.58 0.006 70);
+  --cl-stage-accent: oklch(0.72 0.13 262);
+  --cl-ease-lock: cubic-bezier(0.2, 1.25, 0.32, 1);
+  background:
+    radial-gradient(46% 50% at 24% 28%, oklch(0.56 0.16 262 / 0.09), transparent 70%),
+    radial-gradient(40% 40% at 90% 90%, oklch(0.56 0.16 262 / 0.05), transparent 70%),
+    var(--w-bg);
+}
+
+.cl-scene { flex-direction: column; align-items: flex-start; gap: clamp(0.8rem, calc(2 * var(--w-vh)), 1.3rem); perspective: 1600px; width: min(100%, 42rem); justify-self: center; }
+
+/* 搜索框 */
+.cl-search { position: relative; z-index: 2; display: flex; align-items: center; gap: 0.7rem; width: min(68%, 27rem); height: 3.4rem; padding: 0 1.1rem; border-radius: 1rem;
+  border: 1px solid var(--w-accent); background: var(--cl-surface); box-shadow: 0 0 0 4px oklch(0.56 0.16 262 / 0.1), 0 1px 2px oklch(0.3 0.01 60 / 0.06);
+  font-size: 1rem; color: var(--w-fg); transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 8px), 40px); }
+.cl-search > svg { width: 1.15rem; height: 1.15rem; color: var(--w-faint); flex-shrink: 0; }
+.cl-search-text { white-space: nowrap; }
+.cl-search-text i { display: inline-block; width: 1.5px; height: 1.15em; margin-left: 2px; vertical-align: -0.2em; background: var(--w-accent); animation: cl-caret 1s steps(2) infinite; }
+@keyframes cl-caret { 50% { opacity: 0; } }
+.cl-search-chips { position: absolute; left: 0; top: calc(100% + 0.6rem); display: flex; gap: 0.4rem; }
+.cl-search-chips span { padding: 0.32rem 0.8rem; border-radius: 99px; border: 1px solid var(--w-line); background: var(--cl-surface); font-size: 0.78rem; color: var(--w-soft); white-space: nowrap; }
+
+/* 播放器 */
+.cl-player { position: relative; z-index: 1; width: min(100%, 40rem); margin-top: 2.2rem; border-radius: 20px; overflow: hidden; background: #000; color: var(--cl-stage-fg);
+  box-shadow: 0 2px 6px oklch(0.3 0.01 60 / 0.08), 0 34px 70px -24px oklch(0.3 0.04 262 / 0.5);
+  transform: translate3d(calc(var(--px) * -8px), calc(var(--py) * -6px), 0) rotateX(calc(var(--py) * -1.4deg)) rotateY(calc(var(--px) * 1.8deg)); }
+.cl-video { position: relative; display: grid; grid-template-columns: 1fr; gap: 4px; aspect-ratio: 16 / 8.2; background: var(--cl-stage); }
+.cl-player[data-compare="true"] .cl-video { grid-template-columns: 1fr 1fr; }
+/* 画面：一间亮着灯的排练厅 */
+.cl-frame { position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+  background: linear-gradient(180deg, oklch(0.9 0.012 82) 0 64%, oklch(0.8 0.02 70) 64% 100%);
+  animation: cl-frame-in 0.42s var(--cl-ease-lock) both; }
+.cl-frame::before { content: ""; position: absolute; left: 0; right: 0; top: 64%; height: 22%; background: linear-gradient(180deg, oklch(0.55 0.03 60 / 0.22), transparent); }
+.cl-frame img { position: relative; height: 96%; width: auto; max-width: none; transition: transform 0.45s var(--cl-ease-lock); }
+.cl-frame[data-mirror="true"] img { transform: scaleX(-1); }
+.cl-frame-tag { position: absolute; left: 8px; top: 8px; padding: 2px 7px; border-radius: 6px; background: rgb(0 0 0 / 0.55); font-family: var(--font-mono); font-size: 11px; color: #fff; }
+@keyframes cl-frame-in { from { opacity: 0; transform: scale(0.97); } }
+.cl-toast { position: absolute; left: 50%; top: 12px; padding: 5px 12px; border-radius: 99px; background: rgb(0 0 0 / 0.55); font-size: 12.5px; color: #fff; white-space: nowrap;
+  transform: translateX(-50%); animation: cl-toast 1.8s ease both; }
+@keyframes cl-toast { 0% { opacity: 0; translate: 0 -4px; } 12%, 70% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+
+.cl-controls { position: relative; padding: 0 14px 10px; background: linear-gradient(180deg, oklch(0.16 0.004 60), oklch(0.11 0.004 60)); }
+.cl-ruler-row { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.3s ease, opacity 0.3s; }
+.cl-ruler-row[data-show="false"] { grid-template-rows: 0fr; opacity: 0; }
+.cl-ruler-row > * { min-height: 0; }
+.cl-ruler-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: end; overflow: hidden; }
+.cl-ruler { display: block; width: 100%; height: 46px; margin-top: 8px; }
+.cl-count { display: flex; flex-direction: column; align-items: flex-end; padding-bottom: 2px; }
+.cl-count small { font-size: 11px; color: var(--cl-stage-soft); white-space: nowrap; }
+.cl-count b { font-family: var(--font-mono); font-size: 20px; font-weight: 600; line-height: 1.1; }
+.cl-count b[data-one="true"] { color: var(--cl-stage-accent); }
+.cl-progress { height: 3px; margin-top: 8px; border-radius: 2px; background: rgb(255 255 255 / 0.2); }
+.cl-progress i { display: block; height: 100%; border-radius: inherit; background: var(--cl-stage-accent); transition: width 0.6s linear; }
+.cl-buttons { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.cl-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: var(--cl-stage-soft); transition: background-color 0.15s, color 0.15s, transform 0.15s; }
+.cl-icon svg { width: 18px; height: 18px; }
+button.cl-icon:hover { background: rgb(255 255 255 / 0.1); }
+button.cl-icon:active { transform: scale(0.94); }
+button.cl-icon[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); color: var(--cl-stage-accent); }
+.cl-time { margin-left: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--cl-stage-soft); }
+.cl-time i { font-style: normal; color: var(--cl-stage-faint); }
+.cl-spacer { flex: 1; }
+.cl-speed { padding: 0 8px; font-family: var(--font-mono); font-size: 12.5px; color: var(--cl-stage-soft); }
+
+/* 活动卡 */
+.cl-activity { position: absolute; z-index: 3; right: -3%; top: 50%; margin-top: clamp(-18.5rem, calc(-32 * var(--w-vh)), -13rem); width: 13rem; padding: 0.55rem 0.55rem 0.75rem; border-radius: 22px; background: var(--cl-surface);
+  box-shadow: 0 2px 6px oklch(0.3 0.01 60 / 0.06), 0 24px 48px -16px oklch(0.3 0.01 60 / 0.3);
+  transform: translate3d(calc(var(--px) * 22px), calc(var(--py) * 16px), 90px) rotate(3deg); }
+.cl-cover { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; }
+.cl-cover span { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: var(--cl-frame); }
+.cl-cover span:first-child { grid-row: span 2; }
+.cl-cover img { height: 96%; width: auto; max-width: none; }
+.cl-activity-meta { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.6rem; padding: 0 0.3rem; }
+.cl-date { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.cl-date b { font-family: var(--lk-display); font-variation-settings: "SOFT" 50, "opsz" 72; font-size: 30px; font-weight: 400; }
+.cl-date small { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--w-faint); }
+.cl-activity-title { font-size: 15px; font-weight: 500; }
+.cl-activity-sub { margin-top: 2px; font-size: 11.5px; color: var(--w-faint); white-space: nowrap; }
+
+@media (max-aspect-ratio: 1/1) {
+  /* 画布矮的时候只压画面的高度：搜索框和控制条不许压，否则控制条会被裁掉。
+     画面按比例取高度只是「想要的高度」，画布越缩越宽也不会把播放器撑出画布；画布的宽高比有上限，画面不会被压成一条 */
+  .cl-scene { --fit-h: 322; --fit-max-ratio: 1.28; justify-content: center; gap: 0.65rem; }
+  .cl-search { flex-shrink: 0; width: 72%; height: 2.5rem; font-size: 0.88rem; transform: none; }
+  .cl-search-chips { display: none; }
+  .cl-player { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; width: 100%; margin-top: 0; transform: none; }
+  .cl-video { flex: 0 1 auto; min-height: 0; width: 100%; aspect-ratio: 16 / 8.2; }
+  .cl-controls { flex-shrink: 0; }
+  .cl-activity { display: none; }
+}

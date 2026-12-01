@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import Providers from "./providers";
+// Fraunces：Lock 家族的字标字体，变量挂在根上，不预加载（说明见 app/lock/fonts.ts）
+import { fraunces } from "./lock/fonts";
 
 /**
  * Inter 可变字体,本地自托管(app/fonts/,latin 子集,300-900 字重)。
@@ -51,12 +54,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className={`${inter.variable} ${righteous.variable}`}>
+    <html lang="zh-CN" className={`${inter.variable} ${righteous.variable} ${fraunces.variable}`}>
       <head>
         {/* Hero's responsive poster owns first-screen image priority. Team photography loads in its section. */}
       </head>
       <body className="antialiased">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

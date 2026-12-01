@@ -1,0 +1,345 @@
+/* ============================================================
+ * 工坊页（/lock/）
+ *
+ * 两套语言的合成，偏 Lock 家族：
+ *   家族一侧：暖黑底、Fraunces 软衬线字标、两道并行细竖线、每个产品一个强调色
+ *   主站一侧：奶油纸色做前景字、mono 眉标、纸面章节（开放模型）、同一条导航
+ *
+ * 页面骨架：首屏一颗弹子锁芯（滚动推钥匙）→ 五扇门（双竖线从中间拉开，门后是各产品自己的界面）
+ *          → 纸面上的开放模型 → 页脚。
+ * 所有类名带 lk- 前缀，令牌挂在 .lock-page 上，不外溢到首页。
+ * ============================================================ */
+
+@property --lk-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4e9d8;
+}
+
+.lock-page {
+  --lk-bg: oklch(0.158 0.006 62);
+  --lk-bg-deep: oklch(0.118 0.005 62);
+  --lk-surface: oklch(0.198 0.007 62);
+  --lk-line: oklch(0.3 0.007 62);
+  --lk-line-soft: oklch(0.24 0.006 62);
+  --lk-fg: var(--color-paper);
+  --lk-fg-soft: color-mix(in oklch, var(--color-paper) 68%, var(--lk-bg));
+  --lk-fg-faint: color-mix(in oklch, var(--color-paper) 42%, var(--lk-bg));
+  --lk-fg-ghost: color-mix(in oklch, var(--color-paper) 24%, var(--lk-bg));
+  --lk-accent: var(--color-paper);
+  --lk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lk-ease-lock: cubic-bezier(0.2, 1.25, 0.32, 1);
+  --lk-ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lk-display: var(--font-fraunces), Georgia, "Songti SC", serif;
+
+  position: relative;
+  /* 页面里任何一个元素伸出右边，手机浏览器都会把布局视口撑大：固定定位的导航、按视口定高的首屏跟着变大，右边和底边被切掉。
+     body 上的 overflow-x 会被转交给视口，挡不住这件事，必须在页面自己的根元素上裁（clip 不破坏 sticky） */
+  overflow-x: clip;
+  background: var(--lk-bg);
+  color: var(--lk-fg);
+  /* 当前章节的强调色整页缓慢过渡（注册过的自定义属性才能插值） */
+  transition: --lk-accent 0.9s var(--lk-ease-out);
+}
+body:has(.lock-page) { background: oklch(0.158 0.006 62); }
+/* 门扇和各产品舞台需要 sticky；首页的 overflow-x:hidden 在这里换成不破坏 sticky 的 clip */
+body:has(.lock-page) { overflow-x: clip; }
+
+.lk-display { font-family: var(--lk-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+.lk-mono { font-family: var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* 字标：Lock 用软的斜衬线，后缀收一点，和各产品自己的写法一致 */
+.lk-wordmark { font-family: var(--lk-display); letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.lk-wordmark i { font-style: italic; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72; }
+.lk-wordmark b { font-weight: inherit; margin-left: 0.04em; opacity: 0.72; font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 72; }
+
+/* 两道并行细竖线：家族母题。右边那道带强调色；.is-locked 时两道往中间靠（扣上） */
+.lk-bars { position: relative; display: inline-block; width: 9px; height: 1em; flex-shrink: 0; }
+.lk-bars::before, .lk-bars::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 1.5px; border-radius: 1px;
+  transition: transform 0.09s cubic-bezier(0.5, 0, 0.75, 0), background-color 0.2s;
+}
+.lk-bars::before { left: 0; background: var(--lk-fg-faint); }
+.lk-bars::after { right: 0; background: var(--accent, var(--lk-accent)); }
+.lk-bars.is-locked::before, :is(a, button):hover > .lk-bars::before { transform: translateX(1.5px); }
+.lk-bars.is-locked::after, :is(a, button):hover > .lk-bars::after { transform: translateX(-1.5px); }
+
+/* 整页的环境层：一团跟着当前章节换色的光，加一层胶片颗粒。都是 fixed，不参与滚动重排 */
+.lk-ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(46% 42% at 82% 12%, color-mix(in oklch, var(--lk-accent) 11%, transparent), transparent 72%),
+    radial-gradient(40% 44% at 8% 92%, color-mix(in oklch, var(--lk-accent) 6%, transparent), transparent 70%),
+    radial-gradient(140% 100% at 50% 40%, transparent 55%, oklch(0.09 0.005 60 / 0.7));
+}
+.lk-grain { position: fixed; inset: 0; z-index: 45; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* 跟着指针走的一团柔光（只在精确指针设备上由脚本点亮） */
+.lk-cursor { position: fixed; left: -19rem; top: -19rem; z-index: 44; width: 38rem; height: 38rem; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--lk-accent) 9%, transparent), transparent); will-change: transform; }
+.lk-main { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------
+ * 首屏：弹子锁芯
+ * ------------------------------------------------------------ */
+.lk-hero { position: relative; height: 290svh; }
+.lk-hero[data-still="true"] { height: 100svh; }
+.lk-hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.lk-hero-scene { position: absolute; inset: 0; }
+.lk-tumbler-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.9s var(--lk-ease-out); }
+.lk-hero-scene[data-scene="ready"] .lk-tumbler-canvas { opacity: 1; }
+
+/* WebGL 出来之前（或用不了时）的占位：一根剪切线，五对弹子 */
+.lk-pins { position: absolute; left: var(--pins-x, 67%); top: var(--pins-y, 50%); width: var(--pins-w, min(34vw, 30rem)); aspect-ratio: 5 / 3; transform: translate(-50%, -50%);
+  display: flex; justify-content: space-between; align-items: flex-end; transition: opacity 0.5s; }
+.lk-pins::before { content: ""; position: absolute; left: -6%; right: -6%; top: 42%; height: 1px; background: color-mix(in oklch, var(--lk-fg) 55%, transparent); }
+.lk-pins > span { position: relative; width: 9%; height: 100%; }
+.lk-pins > span::before, .lk-pins > span::after { content: ""; position: absolute; left: 0; right: 0; border-radius: 99px; }
+.lk-pins > span::before { top: 8%; height: 32%; background: color-mix(in oklch, var(--lk-fg) 34%, transparent); }
+.lk-pins > span::after { top: 44%; height: var(--len); background: var(--accent); opacity: 0.85;
+  animation: lk-pin-set 0.6s var(--lk-ease-snap) both; animation-delay: var(--delay); }
+@keyframes lk-pin-set { from { transform: translateY(var(--drop)); opacity: 0.35; } }
+.lk-hero-scene[data-scene="ready"] .lk-pins { opacity: 0; }
+
+/* 文案：外层铺满舞台高度负责对齐（横向排居中，竖向排贴底），内层按文字收紧。
+   锁芯的位置是按内层的实际大小算出来的（见 LockHero），所以这里改字号、改间距都不用再去对锁芯。 */
+.lk-hero-stage { --lk-hero-stacked: 0; }
+.lk-hero-copy { position: absolute; top: 0; bottom: 0; left: clamp(1.5rem, 6vw, 7rem); right: clamp(1.5rem, 6vw, 7rem); z-index: 2;
+  display: flex; align-items: center; padding-top: 3svh; pointer-events: none; }
+.lk-hero-copy-box { width: fit-content; max-width: min(42rem, 46vw); pointer-events: auto; }
+.lk-hero-eyebrow { display: flex; align-items: center; gap: 0.9rem; font-size: 0.72rem; color: var(--lk-fg-faint); }
+.lk-hero-title { margin-top: 1.6rem; font-weight: 400; line-height: 0.86; }
+.lk-hero-title .lk-hero-lock { display: block; font-family: var(--lk-display); font-style: italic; font-size: clamp(3.6rem, min(13.5vw, 27svh), 14.5rem);
+  letter-spacing: -0.045em; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; padding-bottom: 0.08em; }
+.lk-hero-title .lk-hero-shop { display: flex; align-items: center; gap: 0.32em; margin-top: 0.12em; font-size: clamp(1.5rem, min(4.6vw, 9.2svh), 4.8rem); font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
+.lk-hero-title .lk-bars { width: 0.2em; height: 0.92em; }
+.lk-hero-title .lk-bars::before, .lk-hero-title .lk-bars::after { width: max(2px, 0.045em); }
+.lk-hero-lead { margin-top: clamp(1.4rem, 3.4vh, 2.4rem); font-size: clamp(1.05rem, 1.5vw, 1.4rem); color: var(--lk-fg-soft); }
+.lk-hero-note { margin-top: 0.7rem; font-size: 0.82rem; color: var(--lk-fg-faint); }
+/* SplitText 的逐字遮罩 */
+.lk-hero-title .lk-char { display: inline-block; will-change: transform; }
+
+/* 弹子上方的标签：位置由 WebGL 每帧投影过来，亮度跟着弹子对齐程度走 */
+.lk-pin-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+.lk-hero-scene[data-scene="ready"] ~ .lk-pin-labels { opacity: 1; }
+.lk-pin-label { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; pointer-events: auto;
+  font-size: 0.66rem; color: color-mix(in oklch, var(--accent) calc(var(--lit, 0) * 100%), var(--lk-fg-ghost)); will-change: transform; }
+.lk-pin-label small { font-size: 0.58rem; color: var(--lk-fg-ghost); }
+/* 弹子太密时（LockHero 量出来的）：双数标签的引线加长，文字抬高一行，和单数的错开 */
+.lk-pin-labels[data-tight="true"] .lk-pin-label:nth-child(even)::after { height: 2.1rem; }
+.lk-pin-label::after { content: ""; width: 1px; height: 0.9rem; background: currentColor; opacity: 0.5; }
+
+.lk-hero-hud { position: absolute; left: clamp(1.5rem, 6vw, 7rem); right: clamp(1.5rem, 6vw, 7rem); bottom: clamp(1.4rem, 4.5vh, 2.6rem); z-index: 2;
+  display: flex; align-items: center; gap: 1.1rem; font-size: 0.68rem; color: var(--lk-fg-faint); }
+.lk-hero-state { display: inline-flex; align-items: center; gap: 0.6rem; min-width: 7.5em; color: var(--lk-fg-soft); }
+.lk-hero-state[data-open="true"] { color: var(--lk-fg); }
+.lk-hero-track { position: relative; flex: 1; height: 1px; background: var(--lk-line); }
+.lk-hero-track > i { position: absolute; inset: 0; background: var(--lk-fg); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+/* 两个刻度：钥匙到位、锁芯转开 */
+.lk-hero-track::before, .lk-hero-track::after { content: ""; position: absolute; top: -3px; width: 1px; height: 7px; background: var(--lk-fg-faint); }
+.lk-hero-track::before { left: 58%; }
+.lk-hero-track::after { left: 92%; }
+.lk-hero-hint { white-space: nowrap; letter-spacing: 0.04em; text-transform: none; font-family: var(--font-sans); font-size: 0.8rem; }
+
+/* 竖屏（含竖着的平板、被拉窄的窗口）：文案贴底，锁芯在上。按宽高比切换，不按宽度：
+   横着的手机虽然窄，但高度不够上下排，仍然左右排 */
+@media (max-aspect-ratio: 1/1) {
+  .lk-hero { height: 260svh; }
+  .lk-hero-stage { --lk-hero-stacked: 1; }
+  .lk-hero-copy { align-items: flex-end; left: clamp(1.25rem, 5vw, 3rem); right: clamp(1.25rem, 5vw, 3rem); padding: 0 0 clamp(4.4rem, 9svh, 6.5rem); }
+  .lk-hero-copy-box { max-width: 100%; }
+  /* 字号同时受宽度和高度约束：矮的窗口上文案不会把锁芯的地方占光 */
+  .lk-hero-title .lk-hero-lock { font-size: clamp(3.6rem, min(27vw, 15.5svh), 12rem); }
+  .lk-hero-title .lk-hero-shop { font-size: clamp(1.5rem, min(9.6vw, 5.4svh), 3.4rem); }
+  .lk-hero-title { margin-top: 1rem; }
+  .lk-hero-lead { margin-top: clamp(0.9rem, 2.2svh, 1.6rem); font-size: clamp(0.98rem, 3.6vw, 1.3rem); }
+}
+/* 窄屏上五个弹子挨得近，标签收小一点，不让相邻两个连在一起 */
+@media (max-width: 520px) {
+  .lk-pin-label { font-size: 0.5rem; letter-spacing: 0.04em; gap: 0.2rem; }
+  .lk-pin-label small { font-size: 0.46rem; }
+}
+/* 很矮的横屏（横着的手机）：间距收紧 */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .lk-hero-eyebrow { font-size: 0.62rem; }
+  .lk-hero-title { margin-top: 0.8rem; }
+  .lk-hero-lead { margin-top: 0.8rem; font-size: 0.95rem; }
+  .lk-hero-note { margin-top: 0.4rem; font-size: 0.74rem; }
+}
+
+/* ------------------------------------------------------------
+ * 五扇门
+ * 每个产品一节：sticky 的整屏舞台里，下层是产品自己的世界，上层是两扇门。
+ * 字标正好在门缝处断开：左门写 Lock，右门写后缀，门一开名字就分到两边。
+ * 门只做 transform，全程走合成线程。
+ * ------------------------------------------------------------ */
+.lk-chapter { position: relative; height: 245svh; }
+.lk-chapter[data-still="true"] { height: 100svh; }
+.lk-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--lk-bg-deep); }
+.lk-world { position: absolute; inset: 0; }
+.lk-chapter[data-near="true"] .lk-world { will-change: transform; }
+.lk-world-veil { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
+
+.lk-door { position: absolute; top: 0; bottom: 0; z-index: 5; width: calc(50% + 1px); display: flex; align-items: center; will-change: transform;
+  background: var(--lk-bg); }
+.lk-door-l { left: 0; justify-content: flex-end; padding-right: clamp(1rem, 2.4vw, 2.6rem);
+  background-image: linear-gradient(to left, color-mix(in oklch, var(--accent) 12%, transparent), transparent 46%); }
+.lk-door-r { right: 0; justify-content: flex-start; padding-left: clamp(1rem, 2.4vw, 2.6rem);
+  background-image: linear-gradient(to right, color-mix(in oklch, var(--accent) 12%, transparent), transparent 46%); }
+/* 门缝两侧的竖线：合起来就是双竖线 */
+.lk-door::after { content: ""; position: absolute; top: 14%; bottom: 14%; width: 1.5px; border-radius: 1px; transform-origin: 50% 50%; transform: scaleY(var(--bar, 0.5)); transition: transform 0.7s var(--lk-ease-lock); }
+.lk-door-l::after { right: 4px; background: var(--lk-fg-faint); }
+.lk-door-r::after { left: 4px; background: var(--accent); box-shadow: 0 0 18px color-mix(in oklch, var(--accent) 70%, transparent); }
+.lk-chapter[data-near="true"] .lk-door { --bar: 1; }
+
+.lk-door-word { font-family: var(--lk-display); font-size: clamp(3rem, 13.2vw, 13.5rem); line-height: 1; letter-spacing: -0.04em; white-space: nowrap; will-change: transform; }
+.lk-door-l .lk-door-word { font-style: italic; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; padding-right: 0.04em; }
+.lk-door-r .lk-door-word { color: var(--lk-fg-soft); font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 144; }
+.lk-door-meta { position: absolute; font-size: 0.68rem; color: var(--lk-fg-faint); display: flex; align-items: center; gap: 0.8rem; }
+.lk-door-l .lk-door-meta { right: clamp(1rem, 2.4vw, 2.6rem); top: clamp(5.5rem, 14vh, 8rem); }
+.lk-door-r .lk-door-meta { left: clamp(1rem, 2.4vw, 2.6rem); bottom: clamp(3rem, 14vh, 8rem); font-family: var(--font-sans); letter-spacing: 0.08em; font-size: 0.95rem; color: var(--lk-fg-soft); text-transform: none; }
+.lk-door-meta em { font-style: normal; color: var(--accent); }
+
+/* ------------------------------------------------------------
+ * 门后的世界：公共骨架。每个世界用自己产品的令牌（--w-*），这里只管排版
+ * ------------------------------------------------------------ */
+.lk-w { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center;
+  gap: clamp(1.5rem, calc(4 * var(--w-vw)), 5rem); padding: clamp(5.5rem, calc(12 * var(--w-vh)), 7.5rem) clamp(1.5rem, calc(6 * var(--w-vw)), 7rem) clamp(2rem, calc(7 * var(--w-vh)), 4.5rem);
+  background: var(--w-bg); color: var(--w-fg); font-family: var(--font-sans); overflow: hidden; }
+.lk-w[data-flip="true"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+.lk-w[data-flip="true"] > .lk-w-info { order: 2; }
+.lk-w-info { position: relative; z-index: 2; max-width: 30rem; zoom: var(--lk-w-text-zoom, 1); }
+.lk-w-info .lk-wordmark { font-size: clamp(2rem, calc(3.2 * var(--w-vw)), 3rem); color: var(--w-fg); }
+.lk-w-role { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.2rem; font-size: 0.7rem; color: var(--w-faint); }
+.lk-w-role .lk-bars::before { background: var(--w-faint); }
+.lk-w-role .lk-bars::after { background: var(--w-accent); }
+.lk-w-line { margin-top: 1.3rem; font-size: clamp(1.25rem, calc(1.9 * var(--w-vw)), 1.75rem); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.lk-w-line span { display: inline-block; }
+.lk-w-points { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.lk-w-points li { padding: 0.36rem 0.85rem; border-radius: 99px; border: 1px solid var(--w-line); font-size: 0.82rem; color: var(--w-soft); }
+.lk-w-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.2rem; margin-top: 2rem; }
+.lk-w-open { position: relative; display: inline-flex; align-items: center; gap: 0.7rem; height: 3rem; padding: 0 1.35rem 0 1.1rem; border-radius: 99px;
+  background: var(--w-fg); color: var(--w-bg); font-size: 0.95rem; font-weight: 700; will-change: transform;
+  transition: box-shadow 0.3s var(--lk-ease-out), background-color 0.2s; }
+.lk-w-open .lk-bars { height: 0.95rem; }
+.lk-w-open .lk-bars::before { background: color-mix(in oklch, var(--w-bg) 55%, transparent); }
+.lk-w-open .lk-bars::after { background: var(--w-accent-deep, var(--w-accent)); }
+.lk-w-open:hover { box-shadow: 0 14px 34px -14px color-mix(in oklch, var(--w-accent) 80%, transparent); }
+.lk-w-open svg { width: 1rem; height: 1rem; transition: translate 0.2s var(--lk-ease-out); }
+.lk-w-open:hover svg { translate: 2px -2px; }
+.lk-w-domain { font-family: var(--font-mono); font-size: 0.74rem; color: var(--w-faint); }
+.lk-w-tag { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.7rem; border-radius: 99px; font-size: 0.72rem;
+  background: color-mix(in oklch, var(--w-accent) 14%, transparent); color: var(--w-accent-ink, var(--w-accent)); }
+.lk-w-soon { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.4rem; font-size: 0.8rem; color: var(--w-faint); }
+.lk-w-soon span { padding: 0.18rem 0.55rem; border-radius: 6px; border: 1px dashed var(--w-line-strong, var(--w-line)); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.lk-w-scene { position: relative; z-index: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+/* 整体缩放：--lk-w-zoom 由 LockView 按窗口算出来。
+   横向排时窗口小于设计尺寸（约 1120×680）就整体缩小，横着的手机、小窗口都是完整的一屏；
+   竖向排时窗口大于手机（平板、竖着的显示器）就整体放大。没设就是 1。
+
+   --w-vw / --w-vh：世界里一律用它们代替 vw / vh。整体缩小以后浏览器会把视口单位也跟着缩一遍，
+   留白、间距就比设计的窄，浮着的卡片会压到旁边的文字；除回去以后，缩小的世界和 1120×680 的窗口是同一个版式。
+
+   --lk-w-text-zoom：横着的手机上世界缩到一半左右，文字会小到看不清，LockView 给文字块单独放大回来（只在缩得厉害时才设）。 */
+.lk-w { --lk-w-stacked: 0; zoom: var(--lk-w-zoom, 1);
+  --w-vw: calc(1vw / min(1, var(--lk-w-zoom, 1))); --w-vh: calc(1svh / min(1, var(--lk-w-zoom, 1))); }
+/* 很矮的横屏：文字放大以后放不下全部内容，次要的几行收起来 */
+@media (min-aspect-ratio: 1001/1000) and (max-height: 480px) {
+  .lk-w-soon, .lk-w-domain { display: none; }
+  .lk-w-role { margin-bottom: 0.8rem; }
+  .lk-w-line { margin-top: 0.9rem; }
+  .lk-w-points { margin-top: 1.1rem; }
+  .lk-w-actions { margin-top: 1.4rem; }
+}
+@media (min-aspect-ratio: 1001/1000) and (max-height: 359px) {
+  .lk-w-points { display: none; }
+}
+
+/* 宽屏：门后的世界整体放大，不让内容缩在一大片空白中间 */
+@media (min-width: 1680px) and (min-height: 900px) and (min-aspect-ratio: 1/1) { .lk-w { zoom: 1.15; } }
+@media (min-width: 1920px) and (min-height: 1000px) and (min-aspect-ratio: 1/1) { .lk-w { zoom: 1.3; } }
+@media (min-width: 2400px) and (min-height: 1250px) and (min-aspect-ratio: 1/1) { .lk-w { zoom: 1.6; } }
+
+/* 竖向排：界面缩影在上，文字在下。按宽高比切换而不是按宽度：横着的手机很窄但不够高，仍然左右排。
+   缩影的大小由 useWorldFit 按文字上方实际剩下的空间来定，这里只管排版 */
+@media (max-aspect-ratio: 1/1) {
+  .lk-w, .lk-w[data-flip="true"] { --lk-w-stacked: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; gap: 1.1rem;
+    padding: 4.6rem 1.25rem 1.6rem; }
+  .lk-w-scene { justify-self: center; align-self: center; flex: none; }
+  .lk-w > .lk-w-info, .lk-w[data-flip="true"] > .lk-w-info { order: 2; max-width: none; }
+  .lk-w-info .lk-wordmark { font-size: 1.7rem; }
+  .lk-w-role { margin-bottom: 0.6rem; }
+  .lk-w-line { margin-top: 0.6rem; font-size: 1.1rem; }
+  .lk-w-points { margin-top: 0.8rem; gap: 0.35rem; }
+  .lk-w-points li { padding: 0.24rem 0.65rem; font-size: 0.74rem; }
+  .lk-w-actions { margin-top: 1rem; }
+  .lk-w-open { height: 2.75rem; }
+  .lk-w-soon { margin-top: 0.8rem; }
+}
+/* 矮的竖屏（带着地址栏的手机浏览器，可见高度常常只有 550 到 660）：文字收紧，把高度让给缩影 */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .lk-w, .lk-w[data-flip="true"] { gap: 0.8rem; padding: 4.1rem 1.25rem 1.15rem; }
+  .lk-w-role { margin-bottom: 0.45rem; }
+  .lk-w-info .lk-wordmark { font-size: 1.55rem; }
+  .lk-w-line { margin-top: 0.45rem; font-size: 1.02rem; }
+  .lk-w-points { margin-top: 0.6rem; }
+  .lk-w-actions { margin-top: 0.75rem; }
+  .lk-w-open { height: 2.6rem; }
+  .lk-w-domain { display: none; }
+  .lk-w-soon { margin-top: 0.6rem; }
+}
+
+/* ------------------------------------------------------------
+ * 侧边的弹子导轨：五对竖线，当前章节那一对抬起、点亮
+ * ------------------------------------------------------------ */
+.lk-rail { position: fixed; left: clamp(0.9rem, 1.6vw, 1.6rem); top: 50%; z-index: 40; display: none; flex-direction: column; gap: 0.2rem; transform: translateY(-50%);
+  opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.lk-rail[data-show="true"] { opacity: 1; pointer-events: auto; }
+.lk-rail a { position: relative; display: flex; align-items: center; height: 1.9rem; padding: 0 0.4rem; color: var(--color-paper); transition: color 0.4s; }
+/* 浅色的世界和纸面章节上换成墨色 */
+.lk-rail[data-light="true"] a { color: var(--color-ink); }
+.lk-rail a > i { display: block; width: 9px; height: 0.8rem; position: relative; transition: height 0.45s var(--lk-ease-lock); }
+.lk-rail a > i::before, .lk-rail a > i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1.5px; border-radius: 1px; background: currentColor; opacity: 0.45; transition: opacity 0.3s, transform 0.12s; }
+.lk-rail a > i::after { right: 0; }
+.lk-rail a > span { position: absolute; left: 1.7rem; white-space: nowrap; font-size: 0.62rem; opacity: 0; translate: -4px 0; transition: opacity 0.25s, translate 0.25s var(--lk-ease-out); }
+.lk-rail a:hover > span, .lk-rail a:focus-visible > span { opacity: 1; translate: 0 0; }
+.lk-rail a:hover > i::before { transform: translateX(1.5px); }
+.lk-rail a:hover > i::after { transform: translateX(-1.5px); }
+.lk-rail a[aria-current="true"] > i { height: 1.7rem; }
+.lk-rail a[aria-current="true"] > i::before, .lk-rail a[aria-current="true"] > i::after { opacity: 1; }
+@media (min-width: 1100px) and (pointer: fine) { .lk-rail { display: flex; } }
+
+/* ------------------------------------------------------------
+ * 页尾
+ * ------------------------------------------------------------ */
+.lk-footer { position: relative; z-index: 2; background: var(--lk-bg-deep); padding-top: clamp(3rem, 9vh, 6rem); overflow: hidden; }
+.lk-marquee { overflow: hidden; white-space: nowrap; user-select: none; }
+.lk-marquee-track { display: inline-flex; will-change: transform; }
+.lk-marquee-track > span { display: inline-flex; }
+.lk-marquee-track > span > span { display: inline-flex; align-items: center; font-family: var(--lk-display); font-size: clamp(3.4rem, 11vw, 11rem); line-height: 1.1; letter-spacing: -0.03em;
+  color: transparent; -webkit-text-stroke: 1px var(--lk-fg-faint); font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 144; padding-right: 0.3em; white-space: pre; }
+.lk-marquee-track i { font-style: italic; color: var(--lk-fg); -webkit-text-stroke: 0; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+/* 句与句之间的双竖线 */
+.lk-marquee-track b { position: relative; width: 0.16em; height: 0.62em; margin-left: 0.34em; }
+.lk-marquee-track b::before, .lk-marquee-track b::after { content: ""; position: absolute; top: 0; bottom: 0; width: max(2px, 0.02em); background: var(--lk-fg-faint); }
+.lk-marquee-track b::after { right: 0; background: var(--color-accent-500); }
+.lk-credits { padding: clamp(2.5rem, 8vh, 5rem) clamp(1.5rem, 6vw, 7rem) 0; }
+.lk-credits > .lk-mono { font-size: 0.72rem; color: var(--lk-fg-faint); }
+.lk-credits ul { display: flex; flex-wrap: wrap; gap: 0.6rem 2.6rem; margin-top: 1.1rem; }
+.lk-credits li { display: inline-flex; align-items: center; gap: 0.7rem; font-size: clamp(1.8rem, 3.6vw, 3.2rem); font-weight: 800; line-height: 1.1; }
+.lk-credits li .lk-bars { width: 0.2em; height: 0.8em; }
+.lk-credits li .lk-bars::before, .lk-credits li .lk-bars::after { width: 2px; }
+.lk-credits li .lk-bars::after { background: var(--color-accent-500); }
+.lk-credits-line { margin-top: 1.2rem; font-size: 0.95rem; color: var(--lk-fg-soft); }
+.lk-footer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 2rem; margin: clamp(2.5rem, 7vh, 4.5rem) clamp(1.5rem, 6vw, 7rem) 0; padding: 1.3rem 0 1.6rem;
+  border-top: 1px solid var(--lk-line-soft); font-size: 0.86rem; color: var(--lk-fg-faint); }
+.lk-footer-bar > p { font-family: var(--font-display); letter-spacing: 0.03em; }
+.lk-footer-bar > div { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+.lk-footer-bar a { transition: color 0.2s; }
+.lk-footer-bar a:hover { color: var(--lk-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-door { display: none; }
+  .lock-page { transition: none; }
+}

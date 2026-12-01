@@ -10,7 +10,7 @@
 | 访问域名 | `https://funk-and.love` |
 | 路径规则 | `public/` 下的相对路径 = 线上 URL 路径 |
 
-`public/images/team-bg.jpg` 对应 `https://funk-and.love/images/team-bg.jpg`。因为站点本身也静态托管在同一个 bucket，`next build` 产出的 `out/` 会把 `public/` 铺到根目录，所以资源路径和线上 URL 天然一致。
+`public/images/team-2026.jpg` 对应 `https://funk-and.love/images/team-2026.jpg`。因为站点本身也静态托管在同一个 bucket，`next build` 产出的 `out/` 会把 `public/` 铺到根目录，所以资源路径和线上 URL 天然一致。
 
 含中文的目录（`images/members/25届/`）需要逐段 percent-encode，拉取脚本已经处理。
 
@@ -31,7 +31,7 @@ npm run fetch-assets -- --dry-run         # 只看要拉什么，不写文件
 
 清单里每个文件都标了 `tier`：
 
-### `required` — 77 个文件，63 MB
+### `required` — 94 个文件，81 MB
 
 缺了 `npm run build` 直接失败：
 
@@ -41,16 +41,17 @@ npm run fetch-assets -- --dry-run         # 只看要拉什么，不写文件
 - `images/hero/` — 黑胶场景贴图与首屏静帧
 - `favicon.ico`、`icon*.png`、`beian.html` 等根文件
 
-### `recommended` — 116 个文件，70 MB
+### `recommended` — 158 个文件，79 MB
 
 dev server 能起，但页面视觉残缺：
 
-- `images/team-bg.jpg` + `team-bg-lqip.webp` + `team-config.json` — 团队合照与轮廓配置
+- `images/team-2026.jpg` + `team-2026-lqip.webp` + `team-2026.json` — 团队合照与轮廓配置
 - `images/features-bg.png` — 团队特色配图
+- `images/lock/` — 工坊页（`/lock/`）用图：LockGames 封面 `games-dao.webp` 与 LockCloud 播放器里的示意动图 `move-*.gif`，约 0.5 MB
 - `images/leader-previews/`、`images/member-previews/` — 预览 WebP。也可以不下载，本地跑 `npm run leader-previews` / `npm run member-previews` 从原图生成
 - `audio/music/*.mp3` — 曲库音频，58 MB。不拉播放器没声音
 
-### `optional` — 105 个文件，1.18 GB
+### `optional` — 105 个文件，1.15 GB
 
 - `video/promo/` — 宣传片 HLS 六档码率切片。**只改视频播放器时才需要**，日常开发跳过
 

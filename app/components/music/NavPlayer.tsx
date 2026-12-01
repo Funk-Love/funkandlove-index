@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Disc3, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { musicTime } from "@/lib/music";
+import { isCurrentPath } from "@/lib/nav";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import BrandMark from "../shared/BrandMark";
 import { useMusic } from "./MusicProvider";
@@ -22,9 +24,11 @@ export default function NavPlayer({ mobile = false, onHome, brandClassName = "",
   const recordRef = useRef<HTMLSpanElement>(null);
   const rotation = useRef<gsap.core.Tween | null>(null);
   const reducedMotion = usePrefersReducedMotion();
+  // 只有首页有 Hero(大播放器在那里);其他页面上音乐在播就一直显示迷你播放器。
+  const hasHero = isCurrentPath(usePathname(), "/");
   const [outsideHero, setOutsideHero] = useState(false);
   useEffect(() => {
-    if (mobile) return;
+    if (mobile || !hasHero) return;
     const hero = document.getElementById("hero");
     if (!hero) return;
     const observer = new IntersectionObserver(([entry]) => setOutsideHero(!entry.isIntersecting), {
@@ -32,8 +36,8 @@ export default function NavPlayer({ mobile = false, onHome, brandClassName = "",
     });
     observer.observe(hero);
     return () => observer.disconnect();
-  }, [mobile]);
-  const active = mobile ? Boolean(menuOpen) : music.activated && outsideHero;
+  }, [mobile, hasHero]);
+  const active = mobile ? Boolean(menuOpen) : music.activated && (outsideHero || !hasHero);
   useGSAP(() => {
     const record = recordRef.current;
     if (!record) return;
